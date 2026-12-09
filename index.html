@@ -200,12 +200,6 @@
     .top-r {
       display: flex;
       align-items: center;
-      gap: 8px
-    }
-
-    .top-r {
-      display: flex;
-      align-items: center;
       gap: 10px
     }
 
@@ -417,21 +411,6 @@
     }
 
     /* Mi rutina */
-    .cfg {
-      display: flex;
-      gap: 12px
-    }
-
-    .cfg label {
-      flex: 1;
-      font-size: 13px;
-      color: var(--mu)
-    }
-
-    .cfg input {
-      margin-top: 4px
-    }
-
     .cfg {
       display: flex;
       flex-wrap: wrap;
@@ -704,7 +683,6 @@
       let h = banner();
       if (!S.tasks.length) h += emptyCard();
       else {
-        h += `<div class="top"><div class="clk" id="clk">${hm(now)}</div><div class="top-r"><span class="mu" id="day">${DIAS[new Date(now).getDay()]}</span><button class="sm" id="bsnd" data-a="snd" title="Activar o silenciar avisos">${S.snd ? '🔔 Sonido' : '🔕 Silencio'}</button></div></div><div id="live"></div>`;
         h += `<div class="top"><div class="clk" id="clk">${hm(now)}</div><div class="top-r"><span class="mu" id="day">${DIAS[new Date(now).getDay()]}</span><button class="snd-btn${S.snd ? ' on' : ''}" id="bsnd" data-a="snd" data-on="${!!S.snd}" title="Activar o silenciar avisos">${sndBtnHtml()}</button></div></div><div id="live"></div>`;
         const t = act && act.t;
         if (t && (t.nt || t.sb.length)) h += `<div class="card k c-${cat(t)}">` + (t.nt ? `<div class="note">${esc(t.nt)}</div>` : '') + (t.sb.length ? `<p class="mu" style="margin:${t.nt ? 12 : 0}px 0 0">Pasos en orden</p><ul class="sb">` + slots.map(w => { const isOn = actSb && actSb.x.id === w.x.id; const doneT = w.e !== null && now >= w.e; const tm = w.s !== null ? `${w.m} min · ${hm(w.s)}–${hm(w.e)}` : (w.m ? `${w.m} min` : ''); return `<li class="${isOn ? 'on' : ''}"><label><input type="checkbox" data-sid="${w.x.id}" ${D.sub[w.x.id] ? 'checked' : ''}><span>${esc(w.x.t)}</span></label>${tm ? `<span class="st" style="${doneT ? 'opacity:.55' : ''}">${tm}</span>` : ''}</li>` }).join('') + `</ul>` : '') + `</div>`;
@@ -738,11 +716,9 @@
       } else hero = `<div class="hero c-d"><span class="lb">${P.all.length ? 'LIBRE' : 'SIN TAREAS'}</span><h1>${P.all.length ? (nx ? 'Sin tarea por ahora' : 'Plan terminado') : 'Hoy no hay tareas'}</h1>${nx ? `<p class="nx">Sigue: <b>${esc(nx.t.n)}</b> · ${hm(nx.s)}</p>` : ''}</div>`;
       const g = S.goal * 60;
       const bar = sm.plan > 0 ? `<div class="card"><div class="sbh"><b>Estudio de hoy</b><span>${fmt(Math.round(sm.done))} de ${S.goal} h</span></div><div class="bar"><i style="width:${Math.min(100, 100 * sm.done / g)}%"></i></div>${sm.plan < g ? `<p class="mu" style="margin:6px 0 0">El plan de hoy cubre ${fmt(sm.plan)}.</p>` : ''}</div>` : '';
-      const c = $('clk'), d = $('day'), bs = $('bsnd'), curHm = hm(now), curDay = DIAS[new Date(now).getDay()], sndTxt = S.snd ? '🔔 Sonido' : '🔕 Silencio';
       const c = $('clk'), d = $('day'), bs = $('bsnd'), curHm = hm(now), curDay = DIAS[new Date(now).getDay()];
       if (c && c.textContent !== curHm) c.textContent = curHm;
       if (d && d.textContent !== curDay) d.textContent = curDay;
-      if (bs && bs.textContent !== sndTxt) bs.textContent = sndTxt;
       if (bs && bs.dataset.on !== String(!!S.snd)) { bs.classList.toggle('on', !!S.snd); bs.innerHTML = sndBtnHtml(); bs.dataset.on = String(!!S.snd) }
       const out = hero + bar;
       if (el.dataset.h !== out) { el.innerHTML = out; el.dataset.h = out }
@@ -779,8 +755,6 @@ ${t.sb.map((s, j) => `<div class="sr"><input type="text" data-k="${k}" data-s="$
 <div class="ac"><button data-a="up" data-k="${k}">↑ Subir</button><button data-a="dn" data-k="${k}">↓ Bajar</button><button data-a="del" data-k="${k}">Eliminar</button><button data-a="tog" data-k="${k}">Listo</button></div></div>`;
     }
     function renderR() {
-      let h = banner() + `<div class="card cfg"><label>Inicio del día<input type="time" id="st" value="${S.start}"></label><label>Meta de estudio (h)<input type="number" min="1" id="goal" value="${S.goal}"></label></div>`;
-      h += `<div class="card"><div class="sbh" style="align-items:center"><b>Avisos de sonido</b><button class="sm" data-a="snd">${S.snd ? '🔔 Activados' : '🔕 Silenciados'}</button></div><p class="mu" style="margin:4px 0 8px">Suenan al cambiar de tarea o terminar una subtarea con tiempo.</p><div class="row"><button class="sm" style="flex:1" data-a="tT">Probar sonido tarea</button><button class="sm" style="flex:1" data-a="tS">Probar sonido subtarea</button></div></div>`;
       let h = banner() + `<div class="card cfg"><label>Inicio del día<input type="time" id="st" value="${S.start}"></label><label>Meta estudio (h)<input type="number" min="1" id="goal" value="${S.goal}"></label><label>Sonido<button type="button" class="tgl${S.snd ? ' on' : ''}" data-a="snd">${S.snd ? 'Activado' : 'Silencio'}</button></label></div>`;
       h += `<div class="lh"><span class="mu">Tareas en orden</span><button class="sm" data-a="add" data-k="-1">+ Al inicio</button></div>`;
       h += S.tasks.map((t, k) => `<div class="rw c-${cat(t)}${OPEN === t.id ? ' op' : ''}" data-a="tog" data-k="${k}"><span class="nm">${esc(t.n)}</span><span class="mu mt">${meta(t)}</span></div>` + (OPEN === t.id ? panel(t, k) : '')).join('');
@@ -794,8 +768,6 @@ ${t.sb.map((s, j) => `<div class="sr"><input type="text" data-k="${k}" data-s="$
       const b = e.target.closest('[data-a]'); if (!b) return;
       const d = b.dataset, a = d.a, k = +d.k, j = +d.s, x = S.tasks[k];
       if (a === 'bkd') { bkDown(); return }
-      if (a === 'tT') { playSound('task'); return }
-      if (a === 'tS') { playSound('sub'); return }
       if (a === 'snd') { S.snd = !S.snd; save('cfg', S); if (S.snd) playSound('sub'); renderR(); return }
       if (a === 'tog') OPEN = OPEN === x.id ? null : x.id;
       else if (a === 'add') { const t = { id: uid(), n: 'Nueva tarea', m: 30, c: 'r', d: ALL.slice(), nt: '', sb: [] }; S.tasks.splice(k + 1, 0, t); OPEN = t.id }
